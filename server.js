@@ -3,7 +3,7 @@ require("dotenv").config();
 const { connectToMongoDB } = require("./db");
 //REQUIREMENTS FOR NODE.JS THINGS...........
 const express = require("express");//RESTful API framework
-const fs = require("fs"); //built in node module lets server create update files
+//const fs = require("fs"); built in node module lets server create update files -no longer needed since mongoDB
 //dev notes - use fs in node.js because it runs on a server, different from vanilla js
 const path = require("path");//built in node module build folder paths
 const app = express();//initialize express
@@ -11,7 +11,6 @@ const app = express();//initialize express
 app.use(express.static("public"));
 //auto parse incoming json payloads
 app.use(express.json());
-
 
 //Starts connection
 async function startServer() {
@@ -41,7 +40,7 @@ async function startServer() {
         console.log(`Imported ${cancellationSeedData.length} cancellations`)
     }
 
-    app.listen(process.env.PORT || 3000, () => {
+    app.listen(process.env.PORT || 3000, function () {
         console.log("SummitPoint server is running");
     });
 }
@@ -49,8 +48,6 @@ async function startServer() {
 //--------------MongoDB DATABASE SETUP--------------//
 const mongoose = require("mongoose");
 const { Schema, model } = mongoose;
-
-
 
 //Speaker schema
 const speakerSchema = new Schema({
@@ -103,8 +100,8 @@ const Material = model("Material", materialSchema);
 //--------------END DATABASE SETUP--------------//
 
 
-//PREP THE PATHNAMES TO FIND THINGS.........
-//creates the full json path
+//PREP THE PATHNAMES TO FIND THINGS -- NO LONGER NEEDED SINCE MONGODB (COMMENTED OUT)....
+/* 
 const speakersFile = path.join(__dirname, "public", "pages-speakers", "speakers.json");
 const submissionsFile = path.join(__dirname, "public", "pages-submissions", "submissions.json");
 const cancellationsFile = path.join(__dirname, "public", "pages-speakers", "cancellations.json");
@@ -135,37 +132,47 @@ if (fs.existsSync(materialsFile)) {
     materials = JSON.parse(fs.readFileSync(materialsFile, "utf8"));
 }
 //END CHECKING IF THINGS EXISTS.....
+*/
 
-
-//Finds the next ID using MongoDB records and legacy JSON records; it does not migrate data.
-async function nextSequenceNumber(Model, field, prefix = "", legacyRecords = []) {
+//FINDS NEXT ID IN MONGODB
+async function nextSequenceNumber(Model, field, prefix=""){
     const databaseRecords = await Model.find({}, { [field]: 1, _id: 0 }).lean();
-    return [...databaseRecords, ...legacyRecords].reduce((max, record) => {
+    return databaseRecords.reduce(function (max,record){
         const value = String(record[field]);
         const sequence = Number(prefix && value.startsWith(prefix) ? value.slice(prefix.length) : value);
         return Number.isSafeInteger(sequence) ? Math.max(max, sequence) : max;
-    }, 0) + 1;
+    }, 0) +1;
 }
 
 //-----------START HTTP REQUEST METHODS--------------
-// GET...........
+// GET FROM MONGODB...........
 //  submissions
-app.get("/api/submissions", function (request, response) {
+app.get("/api/submissions", async function (request, response) {
+    const submissions = await Submission.find();
     response.json(submissions);
 });
 //  speakers
-app.get("/api/speakers", function (request, response) {
+app.get("/api/speakers", async function (request, response) {
+    const speakers = await Speaker.find();
     response.json(speakers);
 });
 //  cancellations
-app.get("/api/cancellations", function (request, response) {
+app.get("/api/cancellations", async function (request, response) {
+    const cancellations = await Cancellation.find();
     response.json(cancellations);
 });
+//  materials
+app.get("/api/materials", async function (request, response) {
+    const materials = await Material.find();
+    response.json(materials);
+});
 // END GETS..........
-//POSTS
+
+
+//START POSTS.............
 //submissions
 app.post("/api/submissions", async function (request, response) {
-    const nextNumber = await nextSequenceNumber(Submission, "id", "", submissions);
+    const nextNumber = await nextSequenceNumber(Submission,"id", "");
     const newSubmission = await Submission.create({
         id: String(nextNumber).padStart(4, "0"),
         speaker: request.body.speaker,
@@ -178,7 +185,7 @@ app.post("/api/submissions", async function (request, response) {
 
 //cancellations
 app.post("/api/cancellations", async function (request, response) {
-    const nextNumber = await nextSequenceNumber(Cancellation, "canId", "CAN-", cancellations);
+    const nextNumber = await nextSequenceNumber(Cancellation, "canId", "CAN-");
     const newCancellation = await Cancellation.create({
         canId: `CAN-${String(nextNumber).padStart(4, "0")}`,
         date: new Date(),
@@ -196,7 +203,7 @@ app.post("/api/cancellations", async function (request, response) {
 
 // materials
 app.post("/api/materials", async function (request, response) {
-    const nextNumber = await nextSequenceNumber(Material, "id", "", materials);
+    const nextNumber = await nextSequenceNumber(Material, "id", "");
     const newMaterial = await Material.create({
         id: nextNumber,
         name: request.body.name,
@@ -212,8 +219,7 @@ app.post("/api/speakers", async function (request, response) {
     if (!fullName) {
         return response.status(400).json({ message: "Speaker name is required" });
     }
-
-    const parts = fullName.split(/\s+/);
+    const parts = fullName.split(" ");
     const newSpeaker = await Speaker.create({
         id: Date.now(),
         firstname: parts[0],
@@ -222,64 +228,87 @@ app.post("/api/speakers", async function (request, response) {
         rate: 0,
         availableTopics: []
     });
-
     response.status(201).json({ message: "Speaker saved", data: newSpeaker });
 });
 // END POSTS..........
 //
 // PUT................
-app.put("/api/submissions/:id", function (request, response) {
-    const id = parseInt(request.params.id);
-    const item = submissions.find(function (subs) {
-        return subs.id == id;
-    });
+//submissions
+app.put("/api/submissions/:id", async function (request, response) {
+    const formattedId = String(request.params.id).padStart(4, "0");
+    const item = await Submission.findOneAndUpdate(
+        { id: formattedId },
+        { status: request.body.status },
+        { new: true }
+    );
     if (!item) {
         return response.status(404).json({ message: "submission not found" });
     }
 
-    item.status = request.body.status;
-    fs.writeFileSync(submissionsFile, JSON.stringify(submissions));
-    //response.json({ message: "Order status updated", data: item });
-
     //if approved, check speaker is new and save them to speakers.json
     if (request.body.status === "approved" && item.speaker) {
         const fullName = item.speaker.trim();
-        const alreadyExists = speakers.some(function (speaker) {
-            return (speaker.firstname + " " + (speaker.lastname || "")).trim().toLowerCase() === fullName.toLowerCase();
+        const parts = fullName.split(" ");
+        const existingSpeaker = await Speaker.findOne({
+            firstname: parts,
+            lastname: parts.slice(1).join(" ") || ""
         });
 
-        if (!alreadyExists) {
-            const parts = fullName.split(" ");
-            const newSpeaker = {
+        if (!existingSpeaker) {
+            await Speaker.create({
                 id: Date.now(),
-                firstname: parts[0],
+                firstname: parts,
                 lastname: parts.slice(1).join(" ") || "",
                 specialty: item.category || "General",
                 rate: 0,
                 availableTopics: [item.title]
-            };
-            speakers.push(newSpeaker);
-            fs.writeFileSync(speakersFile, JSON.stringify(speakers));
+            });
         }
     }
     response.json({ message: "Status updated", data: item });
 });
 //Cancellations put
-app.put("/api/cancellations/:id", function (request, response) {
-    const id = request.params.id;
-    const item = cancellations.find(function (cancellation) {
-        return cancellation.canId == id;
-    })
+app.put("/api/cancellations/:id", async function (request, response) {
+    const item = await Cancellation.findOneAndUpdate(
+        { canId: request.params.id },
+        { status: request.body.status },
+        { new: true }
+    );
     if (!item) {
         return response.status(404).json({ message: "Cancellation not found" });
     }
-    item.status = request.body.status;
-    fs.writeFileSync(cancellationsFile, JSON.stringify(cancellations));
     response.json({ message: "Cancellation status updated", data: item });
 });
+//END PUTS...
 
-
-startServer().catch((error) => {
+//START DELETES
+//cancellations
+app.delete("/api/cancellations/:id", async function (request, response) {
+    const deleted = await Cancellation.findOneAndDelete({ canId: request.params.id });
+    if (!deleted) {
+        return response.status(404).json({ message: "Cancellation not found" });
+    }
+    response.json({ message: "Cancellation deleted" });
+});
+//submissions
+app.delete("/api/submissions/:id", async function (request, response) {
+    const formattedId = String(request.params.id).padStart(4, "0");
+    const deleted = await Submission.findOneAndDelete({ id: formattedId });
+    if (!deleted) {
+        return response.status(404).json({ message: "Submission not found" });
+    }
+    response.json({ message: "Submission deleted" });
+});
+//speakers
+app.delete("/api/speakers/:id", async function (request, response) {
+    const deleted = await Speaker.findOneAndDelete({ id: Number(request.params.id) });
+    if (!deleted) {
+        return response.status(404).json({ message: "Speaker not found" });
+    }
+    response.json({ message: "Speaker deleted" });
+});
+//Start server
+startServer().catch(function(error) {
     console.error("Could not start server:", error);
     process.exit(1);
 });
