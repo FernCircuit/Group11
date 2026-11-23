@@ -47,6 +47,14 @@ function validateNumber(input, uniqueMsg){
     errorMsg.textContent = "";
   }
 }
+function validateRequired(input, uniqueMsg){
+  let errorMsg = input.nextElementSibling;
+  if(input.value.trim() === ""){
+    errorMsg.textContent = uniqueMsg;
+  }else{
+    errorMsg.textContent = "";
+  }
+}
 
 // ------------------------------------
 // 2. GET ALL INPUTS FROM THE FORM
@@ -67,7 +75,7 @@ let signupForm = document.getElementById('sign-up');
 // 3. VALIDATE THE INPUTS
 //---------------------------------
 // add event listener to wait for user submits
-signupForm.addEventListener("submit", function(event){
+signupForm.addEventListener("submit", async function(event){
   event.preventDefault(); //prevents the page from clearing out
   let resetErrors = document.querySelectorAll('.errorMsg'); // clear out any error messages from before:
   resetErrors.forEach(span => span.textContent="");
@@ -76,6 +84,10 @@ signupForm.addEventListener("submit", function(event){
   validateEmail(email, "Email address must includ an @ symbol.");
   validatePhone(phone, "Please enter a valid 10-digit phone number.");
   validateNumber(maxAttendees, "Please enter more than zero attendees");
+  validateRequired(orgName, "Organization is required.");
+  validateRequired(industryOptions, "Please select an industry.");
+  validateRequired(startDate, "Start date is required.");
+  validateRequired(endDate, "End date is required.");
   // check for any errors that exist
   let foundError = false;
   for (let span of resetErrors){
@@ -84,7 +96,10 @@ signupForm.addEventListener("submit", function(event){
       break;
     }
   }
-  if (!foundError){
+  if (foundError){
+    return;
+  }
+
   // Get the preferred contact setting
   let contactMethod = "email"; // Set a default contact method
   // (extract value from the radio buttons if checked):
@@ -109,19 +124,25 @@ signupForm.addEventListener("submit", function(event){
     specialRequests: specReqs.value
   };
 
-  let userJsonStr = JSON.stringify(userObj,null,2);
-
-  let blob = new Blob([userJsonStr],{type:"application/json"});
-  let downloadLink = document.createElement("a");
-
-  downloadLink.download = "members.json";
-  downloadLink.href = URL.createObjectURL(blob);
-
-  document.body.appendChild(downloadLink);
-  downloadLink.click();
-  document.body.removeChild(downloadLink);
-  
-  alert("Form submitted successfully! We'll be in touch soon!");
+  const submitButton = signupForm.querySelector('input[type="submit"]');
+  submitButton.disabled = true;
+  try {
+    const response = await fetch("/api/registrations", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(userObj)
+    });
+    if (!response.ok) {
+      throw new Error(`The server could not save your registration (HTTP ${response.status}).`);
+    }
+    await response.json();
+    signupForm.reset();
+    alert("Registration saved successfully! We'll be in touch soon!");
+  } catch (error) {
+    console.error("Could not save registration:", error);
+    alert(`Unable to save your registration. ${error.message}`);
+  } finally {
+    submitButton.disabled = false;
   }
 });
 

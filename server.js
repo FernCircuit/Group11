@@ -47,6 +47,23 @@ async function startServer() {
 const mongoose = require("mongoose");
 const { Schema, model } = mongoose;
 
+const registrationSchema = new Schema({
+    fullname: { type: String, required: true, trim: true },
+    email: { type: String, required: true, trim: true, lowercase: true },
+    phone: { type: String, required: true, trim: true },
+    preferredContact: { type: String, enum: ["email", "phone"], default: "email" },
+    organization: { type: String, required: true, trim: true },
+    maxAttendeesRequested: { type: Number, required: true, min: 1 },
+    organizationIndustry: {
+        type: String,
+        required: true,
+        enum: ["tech", "heal", "fina", "educ", "nonp", "gove", "manu", "reta", "prof", "medi", "ener", "real"]
+    },
+    startDate: { type: Date, required: true },
+    endDate: { type: Date, required: true },
+    specialRequests: { type: String, trim: true, default: "" }
+}, { timestamps: true });
+
 //Speaker schema
 const speakerSchema = new Schema({
     id: { type: Number, required: true, unique: true },
@@ -118,7 +135,7 @@ const Submission = model("Submission", submissionSchema);
 const Cancellation = model("Cancellation", cancellationSchema);
 const Material = model("Material", materialSchema);
 const Checkout = model("Checkout", checkoutSchema);
-
+const Registration = model("Registration", registrationSchema);
 //--------------END DATABASE SETUP--------------//
 
 
@@ -196,6 +213,23 @@ app.get("/api/checkouts", async function (request, response) {
 
 
 //START POSTS.............
+//registrations
+app.post("/api/registrations", async function (request, response) {
+    const newRegistration = await Registration.create({
+        fullname: request.body.fullname,
+        email: request.body.email,
+        phone: request.body.phone,
+        preferredContact: request.body.preferredContact,
+        organization: request.body.organization,
+        maxAttendeesRequested: request.body.maxAttendeesRequested,
+        organizationIndustry: request.body.organizationIndustry,
+        startDate: request.body.startDate,
+        endDate: request.body.endDate,
+        specialRequests: request.body.specialRequests
+    });
+    response.status(201).json({ message: "Registration saved", data: newRegistration });
+});
+
 //submissions
 app.post("/api/submissions", async function (request, response) {
     const nextNumber = await nextSequenceNumber(Submission,"id", "");
