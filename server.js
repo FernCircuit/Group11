@@ -89,11 +89,35 @@ const materialSchema = new Schema({
     price: { type: Number, required: true, min: 0 }
 }, { timestamps: true });
 
+//checkout schema
+const checkoutSchema = new Schema({
+    orderId: { type: String, required: true, unique: true },
+    userData: {
+        firstName: { type: String, required: true },
+        lastName: { type: String, required: true },
+        email: { type: String, required: true },
+        phoneNumber: { type: String, required: true }
+    },
+    selectedSpeakers: { type: Array, default: [] },
+    totalCost: { type: Number, required: true, min: 0 },
+    billing: {
+        name: { type: String, required: true },
+        streetAddr: { type: String, required: true },
+        city: { type: String, required: true },
+        state: { type: String, required: true },
+        zip: { type: String, required: true },
+        cardNumber: { type: String, required: true },
+        expDate: { type: String, required: true },
+        cvv: { type: String, required: true }
+    }
+}, { timestamps: true });
+
 //Finalizes Schemas
 const Speaker = model("Speaker", speakerSchema);
 const Submission = model("Submission", submissionSchema);
 const Cancellation = model("Cancellation", cancellationSchema);
 const Material = model("Material", materialSchema);
+const Checkout = model("Checkout", checkoutSchema);
 
 //--------------END DATABASE SETUP--------------//
 
@@ -164,6 +188,10 @@ app.get("/api/materials", async function (request, response) {
     const materials = await Material.find();
     response.json(materials);
 });
+app.get("/api/checkouts", async function (request, response) {
+    const checkouts = await Checkout.find();
+    response.json(checkouts);
+});
 // END GETS..........
 
 
@@ -228,6 +256,19 @@ app.post("/api/speakers", async function (request, response) {
     });
     response.status(201).json({ message: "Speaker saved", data: newSpeaker });
 });
+//checkout
+app.post("/api/checkout", async function (request, response) {
+    const nextNumber = await nextSequenceNumber(Checkout, "orderId", "ORD-");
+    const newCheckout = await Checkout.create({
+        orderId: `ORD-${String(nextNumber).padStart(4, "0")}`,
+        userData: request.body.userData,
+        selectedSpeakers: request.body.selectedSpeakers,
+        totalCost: request.body.totalCost,
+        billing: request.body.billing
+    });
+    response.status(201).json({ message: "Checkout saved", data: newCheckout });
+});
+
 // END POSTS..........
 //
 // PUT................

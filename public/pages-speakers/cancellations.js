@@ -5,10 +5,8 @@ app.controller("CancellationsController", function ($scope, $http) {
     $scope.submitted = false;
     $scope.submitting = false;
     $scope.submissionError = "";
-
     $scope.reservedSpeakers = [];
     $scope.speakerLoadError = "";
-
     $scope.cancellation = {
         firstName: "",
         lastName: "",

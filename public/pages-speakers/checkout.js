@@ -78,70 +78,47 @@ app.controller("CheckoutController", function($scope, $http) { //added $http to 
     };
     // SUBMIT BILLING
     $scope.submitBilling = function(){
-        if(validateBilling() == false){
+        if(validateForm() == false || validateBilling() == false){
             return;
         }
-        var billingJson = {
-            name: $scope.billing.fullName,
-            streetAddr: $scope.billing.street,
-            city: $scope.billing.city,
-            state: $scope.billing.state,
-            zip: $scope.billing.zip,
-            cardNumber:$scope.billing.cardNumber,
-            expDate: $scope.billing.expDate,
-            cvv: $scope.billing.cvv
-        }
-   
-    //AJAX....
-    $http.post("/api/billing", billingJson)
-        .then(function(response){
-            console.log("Server connection successful");
-            localStorage.removeItem('SummitPointCart');
-            $scope.showBilling = false; //set billing back to false
-            $scope.submitted = true; //change default to true
-        })
-        .catch(function(error){
-            console.log("Testing ajax...");
-            console.error("HTTP Response Code:", error.status);
-            localStorage.removeItem('SummitPointCart');//reset cart cache
-            $scope.showBilling = false;//reset billing false
-            $scope.submitted = true; //set to true
-    });
-};
-    //SUBMIT FUNCTION
-    //when form is submitted, toggle form to true
-    $scope.submit = function() {
-        //validity function call
-        if(validateForm() == false){
-            return;
-        }
-        //build data structure to send:
-        var payload = { 
+        var payload = {
             userData: $scope.contact,
             selectedSpeakers: $scope.savedSpeakers,
-            totalCost: $scope.orderTotal()
+            totalCost: Number($scope.orderTotal()),
+            billing: {
+                name: $scope.billing.fullName,
+                streetAddr: $scope.billing.street,
+                city: $scope.billing.city,
+                state: $scope.billing.state,
+                zip: $scope.billing.zip,
+                cardNumber: $scope.billing.cardNumber,
+                expDate: $scope.billing.expDate,
+                cvv: $scope.billing.cvv
+            }
         };
-        //for troubleshooting in dev tools
+
         console.log("Preparing data for AJAX", payload);
-        
-        //set up post to send to http
-        $http.post("api/checkout", payload) //just ends in 404 for now until backend done
+   
+        //AJAX....
+        $http.post("/api/checkout", payload)
             .then(function(response){
-                alert("Server connection was successful.");
+                console.log("Server connection successful", response.data);
                 localStorage.removeItem('SummitPointCart');
-                $scope.submitted = true;
+                $scope.showBilling = false; //set billing back to false
+                $scope.submitted = true; //change default to true
             })
             .catch(function(error){
-                //errors for troubleshooting
-                console.log("Ajax transmission test");
-                console.error("Destination 'api/checkout' Not Found");
+                console.error("Checkout failed:", error);
                 console.error("HTTP Response Code:", error.status);
-                //clear the cart
-                localStorage.removeItem('SummitPointCart');
-                $scope.submitted = true;
+                alert("Error saving checkout to database. Please try again.");
             });
     };
 
+    //SUBMIT FUNCTION
+    //when form is submitted, toggle form to true
+    $scope.submit = function() {
+        $scope.submitBilling();
+    };
 //-----------Calculate the Cart Total-----------------
 function calculateOrderTotal(){
     var totalCost = 0;
