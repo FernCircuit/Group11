@@ -1,12 +1,13 @@
 //Initializes and connects to MongoDB Atlas
-const mongoose = require("mongoose");
-
-async function connectToMongoDB() {
-  const uri = process.env.MONGODB_URI;
-  if (!uri) throw new Error("MONGODB_URI is not set");
-
+const mongoose = require("mongoose"); //import mongoose library
+//create connection function
+async function connectToMongoDB() { 
+  //reads the login info from .env file
+  const uri = process.env.MONGODB_URI; 
+  //connect to db and confirm
   await mongoose.connect(uri);
-  console.log("Connected to MongoDB");
+  //log for debugging
+  console.log("Connected to MongoDB Atlas!");
 }
-
+//export function to server.js
 module.exports = { connectToMongoDB };

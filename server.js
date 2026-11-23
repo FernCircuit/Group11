@@ -3,8 +3,6 @@ require("dotenv").config();
 const { connectToMongoDB } = require("./db");
 //REQUIREMENTS FOR NODE.JS THINGS...........
 const express = require("express");//RESTful API framework
-//const fs = require("fs"); built in node module lets server create update files -no longer needed since mongoDB
-//dev notes - use fs in node.js because it runs on a server, different from vanilla js
 const path = require("path");//built in node module build folder paths
 const app = express();//initialize express
 //link to public files
