@@ -61,6 +61,12 @@ function validateRequired(input, uniqueMsg){
     errorMsg.textContent = "";
   }
 }
+  function getTodayDate() {
+  const today = new Date();
+  const month = String(today.getMonth() + 1).padStart(2, "0");
+  const day = String(today.getDate()).padStart(2, "0");
+  return `${today.getFullYear()}-${month}-${day}`;
+}
 
 // ------------------------------------
 // GET ALL INPUTS FROM THE FORM
@@ -75,6 +81,8 @@ let orgName = document.getElementById('org-name'); //Store Organization Name
 let industryOptions = document.getElementById('org-industry'); //Get the dropdown
 let startDate = document.getElementById('org-date-start');
 let endDate = document.getElementById('org-date-end');
+startDate.min = getTodayDate();
+endDate.min = getTodayDate();
 let specReqs = document.getElementById('org-requests');
 let signupForm = document.getElementById('sign-up');
 //---------------------------------
@@ -97,6 +105,7 @@ signupForm.addEventListener("submit", async function(event){
   validateRequired(industryOptions, "Please select an industry.");
   validateRequired(startDate, "Start date is required.");
   validateRequired(endDate, "End date is required.");
+
   // check for any errors that exist
   let foundError = false;
   for (let span of resetErrors){
