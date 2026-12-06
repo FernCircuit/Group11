@@ -1,7 +1,12 @@
+//IST 256 GROUP 11 FALL 2026 PROJECT
+//Last Verified: 12/6/2026 - everything works/no errors
+//----------cancellations.js file----------
+// This page loads the speakers into the cancellations page
+//----------------------------------
+//initialize app by creating new angular module
 var app = angular.module("cancellationsApp", [])
-
+//controller for Cancellations and set default states
 app.controller("CancellationsController", function ($scope, $http) {
-
     $scope.submitted = false;
     $scope.submitting = false;
     $scope.submissionError = "";
@@ -16,19 +21,20 @@ app.controller("CancellationsController", function ($scope, $http) {
         price: 0,
         reason: ""
     };
-
-    function loadSpeakers() {
-        $http.get("/api/speakers")
-            .then(function (response) {
-                $scope.reservedSpeakers = response.data;
-            })
-            .catch(function (error) {
-                console.error("Failed to load speakers:", error);
-                $scope.speakerLoadError = "Unable to load speakers. Please try again later.";
-            })
+//load speakers - get from db speakers
+function loadSpeakers() {
+    $http.get("/api/speakers")
+        .then(function (response) {//waits for data to load
+            $scope.reservedSpeakers = response.data;
+        })
+        .catch(function (error) {//error checking
+            console.error("Failed to load speakers:", error);
+            $scope.speakerLoadError = "Unable to load speakers. Please try again later.";
+        })
     }
+    //call load speakers function
     loadSpeakers();
-
+    //updates the speakers
     $scope.updateSelectedSpeakers = function () {
         $scope.cancellation.speakers = $scope.reservedSpeakers
             .filter(function (speaker) {
@@ -39,7 +45,7 @@ app.controller("CancellationsController", function ($scope, $http) {
             });
         $scope.calculatePrice();
     };
-
+    //calculates the total price based on selections
     $scope.calculatePrice = function () {
         var totalCents = $scope.reservedSpeakers
             .filter(function (speaker) {
@@ -49,21 +55,17 @@ app.controller("CancellationsController", function ($scope, $http) {
                 var rate = Number(speaker.rate);
                 return total + (Number.isFinite(rate) ? Math.round(rate * 100) : 0);
             }, 0);
-
         $scope.cancellation.price = totalCents / 100;
         return $scope.cancellation.price;
     };
-
     $scope.submit = function () {
         $scope.updateSelectedSpeakers();
         if (!validateCancellationForm($scope.cancellation)) {
             return;
         }
-
         if ($scope.submitting) {
             return;
         }
-
         var payload = {
             firstName: $scope.cancellation.firstName,
             lastName: $scope.cancellation.lastName,
@@ -73,7 +75,6 @@ app.controller("CancellationsController", function ($scope, $http) {
             price: $scope.cancellation.price,
             reason: $scope.cancellation.reason
         };
-
         $scope.submitting = true;
         $scope.submissionError = "";
         $http.post("/api/cancellations", payload)
@@ -89,5 +90,4 @@ app.controller("CancellationsController", function ($scope, $http) {
                 $scope.submitting = false;
             });
     };
-
 });

@@ -1,3 +1,8 @@
+//IST 256 GROUP 11 FALL 2026 PROJECT
+//Last Verified: 12/6/2026 - everything works/no errors
+//----------validate.js file----------
+// This pagevalidates submissions
+//----------------------------------
 //-----------JS VALIDITY CHECKS FUNCTION---------------------
 //--------------------------------------------------
 function validateSessionForm(submissionData, chosenSpeaker){

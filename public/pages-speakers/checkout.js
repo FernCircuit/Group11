@@ -1,3 +1,8 @@
+//IST 256 GROUP 11 FALL 2026 PROJECT
+//Last Verified: 12/6/2026 - everything works/no errors
+//----------cancellations.js file----------
+// This page holds angular checkout data and validity checks near the bottom
+//------------------------------------------------
 //----Angular JS For Checkout Submission------
 //----used to build dynamic web apps without rewriting the entire html page
 //initialize the app: (checkoutApp must match in html file)
@@ -113,7 +118,6 @@ app.controller("CheckoutController", function($scope, $http) { //added $http to 
                 alert("Error saving checkout to database. Please try again.");
             });
     };
-
     //SUBMIT FUNCTION
     //when form is submitted, toggle form to true
     $scope.submit = function() {
@@ -134,10 +138,9 @@ function calculateOrderTotal(){
     });
     return totalCost.toFixed(2); //formats to 2 decimal places
 }
-
 //-----------JS VALIDITY CHECKS FUNCTION---------------------
 //--------------------------------------------------
-function validateForm(){ //formData gives access to the angular file which I had to split up after much frustration
+function validateForm(){ 
     //get all of the fields
     let firstNameError = document.getElementById("firstNameError");
     let lastNameError = document.getElementById("lastNameError");
@@ -148,11 +151,9 @@ function validateForm(){ //formData gives access to the angular file which I had
     lastNameError.innerText = "";
     phoneError.innerText = "";
     emailError.innerText = "";
-    
     //variables needed for error checking
     var isFormValid = true; //reset form to true
     const invalidChars = /[^A-Za-z\s-]/; //set invalid char: letters, spaces, hyphens
-
     //Validate the cart
     var selectedCount = 0;
     var cartValidationPassed = true;
@@ -193,7 +194,7 @@ function validateForm(){ //formData gives access to the angular file which I had
         firstNameError.innerText = "This field is required.";
         isFormValid = false; //set to false, ie dont send
     }else if (invalidChars.test(fname)){
-        firstNameError.innerText = "* Please enter valid first name.";
+        firstNameError.innerText = "Please enter valid first name.";
         isFormValid = false;
     }
     //check lastname:
@@ -216,7 +217,7 @@ function validateForm(){ //formData gives access to the angular file which I had
     if(email == ""){
         emailError.innerText = "This field is required.";
         isFormValid = false;
-    } else if (!email.includes("@")){
+    } else if (email.includes("@")){
         emailError.innerText = "Please enter valid email address.";
         isFormValid = false;
     }

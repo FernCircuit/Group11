@@ -1,51 +1,32 @@
-//REQUIREMENTS FOR MONGODB
+//IST 256 GROUP 11 FALL 2026 PROJECT
+//Last Verified: 12/6/2026 - everything works/no errors
+//----------server.js file----------
+// This file controls database connection to Node server and MongoDB database
+//----------------------------------
+//REQUIREMENTS FOR MONGODB......
 require("dotenv").config();
 const { connectToMongoDB } = require("./db");
 //REQUIREMENTS FOR NODE.JS THINGS...........
 const express = require("express");//RESTful API framework
 const path = require("path");//built in node module build folder paths
 const app = express();//initialize express
-//link to public files
+//LINK TO THE PUBLIC FILES - SENDS FRONTEND TO USER:
 app.use(express.static("public"));
-//auto parse incoming json payloads
+//READS FORM DATA COMING FROM THE USER:
 app.use(express.json());
-
+//------------------------
+//BEGIN MONGODB CONNECTION
 //Starts connection
 async function startServer() {
-    await connectToMongoDB();
-
-    //Creates seed data using legacy JSONs
-    const materialSeedData = require("./public/pages-material/materials.json");
-    const speakerSeedData = require("./public/pages-speakers/speakers.json");
-    const submissionSeedData = require("./public/pages-submissions/submissions.json");
-    const cancellationSeedData = require("./public/pages-speakers/cancellations.json");
-
-    //Creates database entries using legacy JSON data if no data is found.
-    if (await Material.countDocuments() === 0) {
-        await Material.insertMany(materialSeedData);
-        console.log(`Imported ${materialSeedData.length} materials`);
-    }
-    if (await Speaker.countDocuments() === 0) {
-        await Speaker.insertMany(speakerSeedData);
-        console.log(`Imported ${speakerSeedData.length} speakers`)
-    }
-    if (await Submission.countDocuments() === 0) {
-        await Submission.insertMany(submissionSeedData);
-        console.log(`Imported ${submissionSeedData.length} submissions`)
-    }
-    if (await Cancellation.countDocuments() === 0) {
-        await Cancellation.insertMany(cancellationSeedData);
-        console.log(`Imported ${cancellationSeedData.length} cancellations`)
-    }
-
+    await connectToMongoDB();//ensures db connects before web server starts
+    //Start the Express server and start listen for requests on port 3000
     app.listen(process.env.PORT || 3000, function () {
         console.log("SummitPoint server is running");
     });
 }
-
 //--------------MongoDB DATABASE SETUP--------------//
-const mongoose = require("mongoose");
-const { Schema, model } = mongoose;
+const mongoose = require("mongoose");//import mongoose library
+const { Schema, model } = mongoose;//shortcut sets Schema and model to mongoose
 
 const registrationSchema = new Schema({
     fullname: { type: String, required: true, trim: true },
@@ -73,7 +54,6 @@ const speakerSchema = new Schema({
     rate: { type: Number, required: true, min: 0 },
     availableTopics: { type: [String], default: [] }
 }, { timestamps: true });
-
 //Submission schema
 const submissionSchema = new Schema({
     id: { type: String, required: true, unique: true },
@@ -82,7 +62,6 @@ const submissionSchema = new Schema({
     category: { type: String, required: true },
     status: { type: String, required: true, default: "pending" }
 }, { timestamps: true });
-
 //Cancellation schema
 const cancellationSchema = new Schema({
     canId: { type: String, required: true, unique: true },
@@ -182,7 +161,6 @@ async function nextSequenceNumber(Model, field, prefix=""){
         return Number.isSafeInteger(sequence) ? Math.max(max, sequence) : max;
     }, 0) +1;
 }
-
 //-----------START HTTP REQUEST METHODS--------------
 // GET FROM MONGODB...........
 //  submissions

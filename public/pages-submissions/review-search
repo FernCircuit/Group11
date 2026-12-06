@@ -1,4 +1,8 @@
-// JQUERY SEARCH & SORT FOR SUBMISSIONS REVIEW (review.html)
+//IST 256 GROUP 11 FALL 2026 PROJECT
+//Last Verified: 12/6/2026 - everything works/no errors
+//----------review-search.js file----------
+// This page filters and sorts review.html
+//----------------------------------// JQUERY SEARCH & SORT FOR SUBMISSIONS REVIEW (review.html)
 $(document).ready(function() {
     // LIVE SEARCH FILTER
     $('#submission-search').on('input keyup', function() {

@@ -1,3 +1,8 @@
+//IST 256 GROUP 11 FALL 2026 PROJECT
+//Last Verified: 12/6/2026 - everything works/no errors
+//----------materials.js file----------
+// This page loads the material list and builds the table
+//----------------------------------
 //FETCH THE JSON FILE & CHECK LOCALSTORAGE--------------------------------------------
 let allMaterials = []; //array to store list of materials
 async function getInventory(){

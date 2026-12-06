@@ -1,6 +1,10 @@
+<!--IST 256 GROUP 11 FALL 2026 PROJECT
+Last Verified: 12/6/2026 - everything works/no errors
+----------review.html file----------
+ This page holds review submissions data
+---------------------------------->
 <!DOCTYPE html>
 <html lang="en" ng-app="submissionApp">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -12,22 +16,17 @@
     <script src="submissions.js"></script>
     <script src="review-search.js"></script>
 </head>
-
 <body ng-controller="ReviewController">
-
     <!--NAVBAR now being fetched from JS. Must Edit navbar.html instead of here-->
     <div id="header-placeholder"></div>
     <script src="/header.js"></script>
     <!--End Navbar-->
-
     <section class="content" aria-label="Main content">
         <div class="material-form mx-auto col-md-8 bg-white p-4 rounded shadow-sm">
-
             <div class="table-header">
                 <h5>Submissions Review</h5>
                 <!-- link back to the submissions -->
                 <a class="btn btn-sm btn-outline-primary" href="submissions.html">New Submission</a>
-
                 <!-- JQUERY SEARCH -->
                 <p>Search and review submissions for approval</p>
                 <!--Search bar, will need JavaScript/jQuery to work.-->
@@ -35,12 +34,10 @@
                 <input class="form-control submission-search" type="search" id="submission-search" 
                         placeholder="Search by ID, title, category, speaker, etc." 
                         autocomplete="off">
-                
                 <button type="button" class="icon-button"><img src="/icons/filter.svg" alt="filter" class="search-icon"></button>
                 <button type="button" class="icon-button sort-down"><img src="/icons/arrow_down.svg" alt="descending" class="search-icon"></button>
                 <button type="button" class="icon-button sort-up"><img src="/icons/arrow_up.svg" alt="ascending" class="search-icon"></button>
             </div>
-
             <p class="submission-result-count" id="submission-result-count" aria-live="polite">Results: {{ submissions.length }}</p>
             <div class="material-table" tabindex="0" aria-label="Scrollable submissions">
             <!--TABLE FOR DISPLAYING THE JSON DATA. CONTENTS ARE VISUAL TILL WE GET WORKING JSON DATA FOR THE TABLE-->    

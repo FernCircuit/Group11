@@ -1,4 +1,8 @@
-
+//IST 256 GROUP 11 FALL 2026 PROJECT
+//Last Verified: 12/6/2026 - everything works/no errors
+//----------speakers.js file----------
+// This page fills and empties the shopping cart
+//----------------------------------
 //FETCH THE JSON FILE & CHECK LOCALSTORAGE--------------------------------------------
 //Create arrays to hold speaker list and shopping cart:
 let allSpeakers = []; //array to store list of speakers to choose
@@ -31,8 +35,6 @@ async function getData(){ //async declares function will run in the background
     }
 }
 getData();//calls the main function above which loads from other functions below
-        
-
 //LOAD THE TABLE FUNCTION------------------------------------------------------------
 //this function also refreshes when delete, add, and modify are done
 function loadTable(){ 
@@ -66,7 +68,6 @@ function loadTable(){
     tBody.appendChild(row);
     });
   };
-
 //LOAD THE SHOPPING CART-----------------------------------------------
 function loadShoppingCart(){
   let cart = document.getElementById('cart-table-body'); //target the cart table
@@ -87,7 +88,6 @@ function loadShoppingCart(){
     cart.appendChild(row);
   });
 }
-
 //ADD SPEAKER TO CART---------------------------------------------
 function addSpeaker(speakerId){
   let targetId = Number(speakerId);
@@ -121,7 +121,6 @@ function addSpeaker(speakerId){
       loadShoppingCart();
       loadTable();
   }
-  
 //TOGGLE DELETE/UNDO
 function toggleDeleteCartItem(speakerId){
   let targetId = Number(speakerId);//convert id to number so it compares ok

@@ -1,6 +1,11 @@
+<!--IST 256 GROUP 11 FALL 2026 PROJECT
+//Last Verified: 12/6/2026 - everything works/no errors
+//----------speakers.html file----------
+// This page shows the html for the speakers shopping cart
+//----------------------------------
+-->
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,21 +15,15 @@
     <script src="speakers.js" defer></script>
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
     <script src="speakers-search.js" defer></script>
-    
-
 </head>
-
 <body>
-
     <!--Navbar and Banner now being fetched from JS. Must Edit navbar.html instead of here-->
     <div id="header-placeholder"></div>
     <script src="/header.js"></script>
     <!--End header-->
-
     <section class="content speakers-content" aria-label="Main content">
         <div class="speakers-layout">
         <div class="material-form bg-white p-4 rounded shadow-sm">
-
             <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap">
                 <h1>Speaker listings</h1>
                 <a class="btn btn-sm btn-outline-primary" href="cancellations.html">Cancellations</a>
@@ -65,7 +64,6 @@
                 <p class="material-no-results" id="material-no-results" hidden>No materials match your search.</p>
             </div>
         </div>
-
         <div class="cart bg-white p-4 rounded shadow-sm">
             <div class="d-flex justify-content-between align-items-center mb-4">
                 <div>
@@ -74,7 +72,6 @@
                 </div>
                 <span id="speaker-count" class="badge text-bg-primary rounded-pill"><!-- count num speakers here--></span>
             </div>
-
             <div class="cart-table-responsive">
                 <table class="table align-middle">
                     <thead class="table-light">
@@ -94,7 +91,6 @@
                     </tbody>
                 </table>
             </div>
-
             <div class="row justify-content-end">
                 <div class="col-sm-8 col-md-6 col-lg-5">
                     <div class="d-flex justify-content-between py-2 border-top fs-5 fw-bold">
@@ -113,10 +109,8 @@
         </div>
         </div>
     </section>
-
     <section class="footer" aria-label="Page footer">
         <p>&copy; 2026 SummitPoint. All rights reserved.</p>
     </section>    
 </body>
-
 </html>

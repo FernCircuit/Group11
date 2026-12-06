@@ -1,8 +1,11 @@
+//IST 256 GROUP 11 FALL 2026 PROJECT
+//Last Verified: 12/6/2026 - everything works/no errors
+//----------script.js file----------
+// This page validates signup form entries
+//----------------------------------
 // FORM VALIDATION
 // ----------------------------------------
-// 1. DEFINE THE FUNCTIONS
-// ----------------------------------------
-// a.) Check for illegal characters: Look for anything NOT (^) A-Z, a-z, space (\s), or hypen (-)
+// Check for illegal characters: Look for anything NOT (^) A-Z, a-z, space (\s), or hypen (-)
 function validateInput(input, uniqueMsg){ 
   const invalid = /[^A-Za-z\s-]/;
   let errorMsg = input.nextElementSibling;
@@ -14,7 +17,7 @@ function validateInput(input, uniqueMsg){
     errorMsg.textContent = "";
   }
 }
-// b.) Verify email is valid
+// Verify email is valid
 function validateEmail(input, uniqueMsg){
   let errorMsg = input.nextElementSibling;
   if(input.value === ""){
@@ -25,7 +28,7 @@ function validateEmail(input, uniqueMsg){
     errorMsg.textContent = "";
   }
 }
-// c.) Verify phone number is valid
+// Verify phone number is valid
 function validatePhone(input, uniqueMsg){
   let errorMsg = input.nextElementSibling;
   if (input.value === ""){
@@ -36,12 +39,15 @@ function validatePhone(input, uniqueMsg){
     errorMsg.textContent = "";
   }
 }
-// d.) Verify number of attendees
-function validateNumber(input, uniqueMsg){
-   let errorMsg = input.nextElementSibling;
-  if(input.value === ""){
+// Verify number of attendees
+function validateNumber(input, uniqueMsg) {
+  let errorMsg = input.nextElementSibling;
+  const val = input.value.trim();
+  if (input.validity && input.validity.badInput) {
+    errorMsg.textContent = uniqueMsg;
+  } else if (val === "") {
     errorMsg.textContent = "This field is required.";
-  } else if (isNaN(input.value) || Number(input.value) <= 0){
+  } else if (!Number.isInteger(Number(val)) || Number(val) <= 0) {
     errorMsg.textContent = uniqueMsg;
   } else {
     errorMsg.textContent = "";
@@ -55,9 +61,8 @@ function validateRequired(input, uniqueMsg){
     errorMsg.textContent = "";
   }
 }
-
 // ------------------------------------
-// 2. GET ALL INPUTS FROM THE FORM
+// GET ALL INPUTS FROM THE FORM
 // ------------------------------------
 let fName = document.getElementById('poc-firstname'); //Store POC First Name
 let lName = document.getElementById('poc-lastname'); //Store POC Last Name
@@ -67,12 +72,12 @@ let radioBtns = document.getElementsByName('poc-method'); //Get radio buttons fr
 let maxAttendees = document.getElementById('max-attendees'); // Get the dropdown
 let orgName = document.getElementById('org-name'); //Store Organization Name
 let industryOptions = document.getElementById('org-industry'); //Get the dropdown
-let startDate = document.getElementById('org-date-start');
-let endDate = document.getElementById('org-date-end');
-let specReqs = document.getElementById('org-requests');
-let signupForm = document.getElementById('sign-up');
+let startDate = document.getElementById('org-date-start');//Get Start Date
+let endDate = document.getElementById('org-date-end');//Get End Date
+let specReqs = document.getElementById('org-requests');//Get requests
+let signupForm = document.getElementById('sign-up');//get the form
 //---------------------------------
-// 3. VALIDATE THE INPUTS
+// VALIDATE THE INPUTS & LISTENER
 //---------------------------------
 // add event listener to wait for user submits
 signupForm.addEventListener("submit", async function(event){
@@ -81,13 +86,17 @@ signupForm.addEventListener("submit", async function(event){
   resetErrors.forEach(span => span.textContent="");
   validateInput(fName, "Please enter valid first name.");
   validateInput(lName, "Please enter valid last name.");
-  validateEmail(email, "Email address must includ an @ symbol.");
+  validateEmail(email, "Email address must include an @ symbol.");
   validatePhone(phone, "Please enter a valid 10-digit phone number.");
   validateNumber(maxAttendees, "Please enter more than zero attendees");
   validateRequired(orgName, "Organization is required.");
   validateRequired(industryOptions, "Please select an industry.");
   validateRequired(startDate, "Start date is required.");
   validateRequired(endDate, "End date is required.");
+  // make sure the endDate is greater than the startDate
+  if (startDate.value && endDate.value && endDate.value < startDate.value) {
+  endDate.nextElementSibling.textContent = "End date cannot be before start date.";
+}
   // check for any errors that exist
   let foundError = false;
   for (let span of resetErrors){
@@ -99,7 +108,6 @@ signupForm.addEventListener("submit", async function(event){
   if (foundError){
     return;
   }
-
   // Get the preferred contact setting
   let contactMethod = "email"; // Set a default contact method
   // (extract value from the radio buttons if checked):
@@ -110,7 +118,6 @@ signupForm.addEventListener("submit", async function(event){
     }
   }
   // START JSON---------------------
-
   let userObj = {
     fullname: fName.value + " " + lName.value,
     email: email.value,
@@ -123,7 +130,6 @@ signupForm.addEventListener("submit", async function(event){
     endDate: endDate.value,
     specialRequests: specReqs.value
   };
-
   const submitButton = signupForm.querySelector('input[type="submit"]');
   submitButton.disabled = true;
   try {

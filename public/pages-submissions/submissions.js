@@ -1,3 +1,8 @@
+//IST 256 GROUP 11 FALL 2026 PROJECT
+//Last Verified: 12/6/2026 - everything works/no errors
+//----------submissions.js file----------
+// This page loads submissions using angular
+//----------------------------------
 var app = angular.module("submissionApp",[])
 app.controller("SubmissionController", function($scope, $http) {
     $scope.submission = {
@@ -16,7 +21,6 @@ app.controller("SubmissionController", function($scope, $http) {
     $scope.reservedSpeakers=[];
     $scope.submitted = false;
     $scope.finalized = false;
-
     //load speakers from node.js
     function loadSpeakers(){
         $http.get("/api/speakers")

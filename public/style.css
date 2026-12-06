@@ -1,6 +1,8 @@
-/* 
-I decided to create a separate CSS file to stay organized, but this can change if we feel like it.
-Its a little rough at the moment so I will likely refine in the future.
+/*IST 256 GROUP 11 FALL 2026 PROJECT
+Last Verified: 12/6/2026 - everything works/no errors
+----------style.css file----------
+ Main CSS file everypage uses
+----------------------------------
 */
 body, html{
     height:100%;
@@ -185,4 +187,16 @@ tr.editThis td.isEditable{
     width: 100%;
     grid-template-columns: minmax(0, 1fr);
     max-width: 760px;
+}
+/* Sign-up */
+/* Add CSS for Sign-Up Form Below */
+.errorMsg{
+  color: #dc3545;
+  font-size:0.85em;
+  display:block;
+  margin-top:4px;
+}
+.errorMsg:not(:empty)::before{
+  content: "* ";
+  font-weight:bold;
 }

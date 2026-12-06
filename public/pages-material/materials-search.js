@@ -1,16 +1,19 @@
+//IST 256 GROUP 11 FALL 2026 PROJECT
+//Last Verified: 12/6/2026 - everything works/no errors
+//----------materials-search.js file----------
+// This page facilitates filtering and sorting for materials.html
+//----------------------------------
 //JQUERY SEARCH FUNCTION
 $(document).ready(function(){
     //search filter
     $('#material-search').on('input keyup', function(event){
         event.preventDefault();
         var value=$(this).val().toLowerCase();
-        
         $('table tbody tr').each(function(){
             var $row = $(this);
             var nameText = $row.find('td:nth-child(2)').text().toLowerCase();
             var categoryText = $row.find('td:nth-child(3)').text().toLowerCase();
-            var matchFound = (nameText.indexOf(value) > -1 || categoryText.indexOf(value) > -1);
-            
+            var matchFound = (nameText.indexOf(value) > -1 || categoryText.indexOf(value) > -1); 
             if(matchFound){
                 $row.show();
             }else{
@@ -18,7 +21,6 @@ $(document).ready(function(){
             }
         });
     });
-           
     //sort ascending
     $('.table-header').on('click', '.icon-button', function(event){
         var $button = $(this);
@@ -29,7 +31,6 @@ $(document).ready(function(){
                 var keyB = $(b).find('td:nth-child(2)').text().toLowerCase();
                 return keyA.localeCompare(keyB);
             });
-
         $.each(rows,function(index,row){
             $('table tbody').append(row);
         });

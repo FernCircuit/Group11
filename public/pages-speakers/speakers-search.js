@@ -1,3 +1,8 @@
+//IST 256 GROUP 11 FALL 2026 PROJECT
+//Last Verified: 12/6/2026 - everything works/no errors
+//----------speakers-search.js file----------
+// This page filters speakers
+//----------------------------------
 //JQUERY SEARCH FUNCTION
 $(document).ready(function(){
     //SEARCH FILTER------------------------------------------------------
@@ -22,7 +27,6 @@ $(document).ready(function(){
             }
         });
     });
-           
     //SORT ASCENDING--------------------------------------------------
     //on click listening event for the header buttons
     $('.table-header').on('click', '.icon-button', function(event){
