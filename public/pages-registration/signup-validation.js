@@ -61,6 +61,7 @@ function validateRequired(input, uniqueMsg){
     errorMsg.textContent = "";
   }
 }
+
 // ------------------------------------
 // GET ALL INPUTS FROM THE FORM
 // ------------------------------------
@@ -72,10 +73,10 @@ let radioBtns = document.getElementsByName('poc-method'); //Get radio buttons fr
 let maxAttendees = document.getElementById('max-attendees'); // Get the dropdown
 let orgName = document.getElementById('org-name'); //Store Organization Name
 let industryOptions = document.getElementById('org-industry'); //Get the dropdown
-let startDate = document.getElementById('org-date-start');//Get Start Date
-let endDate = document.getElementById('org-date-end');//Get End Date
-let specReqs = document.getElementById('org-requests');//Get requests
-let signupForm = document.getElementById('sign-up');//get the form
+let startDate = document.getElementById('org-date-start');
+let endDate = document.getElementById('org-date-end');
+let specReqs = document.getElementById('org-requests');
+let signupForm = document.getElementById('sign-up');
 //---------------------------------
 // VALIDATE THE INPUTS & LISTENER
 //---------------------------------
@@ -84,6 +85,9 @@ signupForm.addEventListener("submit", async function(event){
   event.preventDefault(); //prevents the page from clearing out
   let resetErrors = document.querySelectorAll('.errorMsg'); // clear out any error messages from before:
   resetErrors.forEach(span => span.textContent="");
+  const today = getTodayDate();
+  startDate.min = today;
+  endDate.min = today;
   validateInput(fName, "Please enter valid first name.");
   validateInput(lName, "Please enter valid last name.");
   validateEmail(email, "Email address must include an @ symbol.");
@@ -93,10 +97,6 @@ signupForm.addEventListener("submit", async function(event){
   validateRequired(industryOptions, "Please select an industry.");
   validateRequired(startDate, "Start date is required.");
   validateRequired(endDate, "End date is required.");
-  // make sure the endDate is greater than the startDate
-  if (startDate.value && endDate.value && endDate.value < startDate.value) {
-  endDate.nextElementSibling.textContent = "End date cannot be before start date.";
-}
   // check for any errors that exist
   let foundError = false;
   for (let span of resetErrors){
