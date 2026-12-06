@@ -217,7 +217,7 @@ function validateForm(){
     if(email == ""){
         emailError.innerText = "This field is required.";
         isFormValid = false;
-    } else if (email.includes("@")){
+    } else if (!email.includes("@")){
         emailError.innerText = "Please enter valid email address.";
         isFormValid = false;
     }
