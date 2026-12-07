@@ -1,6 +1,6 @@
 //IST 256 GROUP 11 FALL 2026 PROJECT
 //Last Verified: 12/6/2026 - everything works/no errors
-//----------cancellations.js file----------
+//----------checkout.js file----------
 // This page holds angular checkout data and validity checks near the bottom
 //------------------------------------------------
 //----Angular JS For Checkout Submission------
